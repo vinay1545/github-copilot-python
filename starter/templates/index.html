@@ -2,17 +2,63 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sudoku Game</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <h1>Sudoku Game</h1>
-  <div id="sudoku-board"></div>
-  <div class="controls">
-    <button id="new-game">New Game</button>
-    <button id="check-solution">Check Solution</button>
-    <span id="message"></span>
-  </div>
+  <a class="skip-link" href="#sudoku-board">Skip to Sudoku board</a>
+  <main>
+    <h1>Sudoku Game</h1>
+    <p id="sudoku-help" class="visually-hidden">
+      Enter a number from 1 to 9 in each editable cell. Use the arrow keys to move between editable cells.
+    </p>
+    <div id="sudoku-board" role="group" aria-label="Sudoku puzzle" aria-describedby="sudoku-help" tabindex="-1"></div>
+    <div class="controls" role="group" aria-label="Game controls">
+      <label for="difficulty">Difficulty:</label>
+      <select id="difficulty" name="difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Hard">Hard</option>
+      </select>
+      <button id="new-game">New Game</button>
+      <button id="check-solution">Check Solution</button>
+      <button id="hint-button">Hint</button>
+      <button id="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
+      <span id="message" role="status" aria-live="polite" aria-atomic="true"></span>
+      <span id="theme-message" role="status" aria-live="polite"></span>
+    </div>
+    <div class="game-status" role="group" aria-label="Game status">
+      <span>Time: <time id="timer" aria-label="Elapsed time">00:00</time></span>
+      <span>Hints used: <span id="hint-count" aria-live="polite" aria-atomic="true">0</span></span>
+    </div>
+    <section class="leaderboard" aria-labelledby="leaderboard-title">
+      <h2 id="leaderboard-title">Top 10 Leaderboard</h2>
+      <div id="score-entry" class="score-entry" hidden>
+        <label for="player-name">Your name:</label>
+        <input id="player-name" name="player-name" type="text" maxlength="40" autocomplete="name">
+        <button id="save-score" type="button">Save Score</button>
+        <span id="score-message" role="status" aria-live="polite"></span>
+      </div>
+      <div class="leaderboard-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Player</th>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Time</th>
+              <th scope="col">Hints</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-entries"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="/static/leaderboard.js"></script>
+  <script src="/static/theme.js"></script>
+  <script src="/static/sudoku-navigation.js"></script>
   <script src="/static/main.js"></script>
 </body>
 </html>

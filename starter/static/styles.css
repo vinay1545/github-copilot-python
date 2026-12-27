@@ -1,85 +1,377 @@
+:root {
+    color-scheme: light;
+    --page-bg: #f4f4f4;
+    --surface-bg: #fff;
+    --text-color: #222;
+    --muted-color: #555;
+    --cell-bg: #fbfcfe;
+    --block-alt-bg: #eef3f8;
+    --cell-border: #bbb;
+    --grid-border: #333;
+    --board-shadow: rgba(0, 0, 0, 0.1);
+    --focus-bg: #dff4fa;
+    --focus-outline: #005fcc;
+    --prefilled-bg: #e0e0e0;
+    --prefilled-text: #333;
+    --disabled-bg: #e6e8eb;
+    --disabled-text: #40464d;
+    --hinted-bg: #dcedc8;
+    --hinted-text: #33691e;
+    --incorrect-bg: #ffcdd2;
+    --incorrect-text: #8b1e2d;
+    --control-bg: #1976d2;
+    --control-hover-bg: #1565c0;
+    --control-text: #fff;
+    --disabled-control-bg: #666;
+    --disabled-control-text: #fff;
+    --error-color: #c62828;
+    --success-color: #2e7d32;
+    --input-border: #999;
+    --table-header-bg: #e0e0e0;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #15191f;
+    --surface-bg: #20262e;
+    --text-color: #edf2f7;
+    --muted-color: #c1c8d1;
+    --cell-bg: #29313a;
+    --block-alt-bg: #343e49;
+    --cell-border: #56616f;
+    --grid-border: #8793a1;
+    --board-shadow: rgba(0, 0, 0, 0.45);
+    --focus-bg: #3a526a;
+    --focus-outline: #9bd0ff;
+    --prefilled-bg: #48515d;
+    --prefilled-text: #fff;
+    --disabled-bg: #3d4651;
+    --disabled-text: #d0d6df;
+    --hinted-bg: #344f38;
+    --hinted-text: #d8f3dc;
+    --incorrect-bg: #65383d;
+    --incorrect-text: #ffe1e3;
+    --control-bg: #2169a8;
+    --control-hover-bg: #2c7dc2;
+    --control-text: #fff;
+    --disabled-control-bg: #48515d;
+    --disabled-control-text: #fff;
+    --error-color: #ff8a80;
+    --success-color: #80cbc4;
+    --input-border: #687585;
+    --table-header-bg: #343d48;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    background: #f4f4f4;
+    background: var(--page-bg);
+    color: var(--text-color);
     text-align: center;
     margin: 0;
     padding: 0;
 }
 
+main {
+    width: 100%;
+    min-width: 0;
+    padding: 0 12px;
+}
+
+.skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    padding: 10px 14px;
+    background: var(--surface-bg);
+    color: var(--text-color);
+    border: 2px solid var(--focus-outline);
+    transform: translateY(-150%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 h1 {
     margin-top: 30px;
-    color: #333;
+    color: var(--text-color);
 }
 
 #sudoku-board {
     display: inline-block;
+    width: min(386px, calc(100vw - 24px));
+    max-width: 100%;
     margin: 30px auto;
-    border: 4px solid #333;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 4px solid var(--grid-border);
+    background: var(--surface-bg);
+    box-shadow: 0 2px 8px var(--board-shadow);
+    vertical-align: top;
 }
 
 .sudoku-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
 }
 
 .sudoku-cell {
-    width: 40px;
-    height: 40px;
-    border: 1px solid #bbb;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1;
+    border: 1px solid var(--cell-border);
+    padding: 0;
     text-align: center;
-    font-size: 20px;
-    outline: none;
-    background: #fafafa;
+    font-size: clamp(12px, 4.7vw, 20px);
+    color: var(--text-color);
+    background: var(--cell-bg);
     transition: background 0.2s;
 }
 
+.sudoku-cell.block-tone-b {
+    background: var(--block-alt-bg);
+}
+
 .sudoku-cell:focus {
-    background: #e0f7fa;
+    position: relative;
+    z-index: 1;
+    background: var(--focus-bg);
+    outline: 2px solid var(--focus-outline);
+    outline-offset: -2px;
 }
 
 .sudoku-cell.prefilled {
-    background: #e0e0e0;
+    background: var(--prefilled-bg);
     font-weight: bold;
-    color: #333;
+    color: var(--prefilled-text);
+}
+
+.sudoku-cell.hinted {
+    background: var(--hinted-bg);
+    font-weight: bold;
+    color: var(--hinted-text);
+}
+
+.sudoku-cell:disabled:not(.prefilled):not(.hinted) {
+    background: var(--disabled-bg);
+    color: var(--disabled-text);
 }
 
 .sudoku-cell.incorrect {
-    background: #ffcdd2;
+    background: var(--incorrect-bg);
+    color: var(--incorrect-text);
 }
 
 .sudoku-cell:nth-child(3),
 .sudoku-cell:nth-child(6) {
-    border-right: 3px solid #333;
+    border-right: 3px solid var(--grid-border);
 }
 
 .sudoku-row:nth-child(3) .sudoku-cell,
 .sudoku-row:nth-child(6) .sudoku-cell {
-    border-bottom: 3px solid #333;
+    border-bottom: 3px solid var(--grid-border);
 }
 
 .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 20px auto;
+    padding: 0 12px;
+}
+
+.controls > span {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.controls label {
+    font-size: 16px;
+}
+
+.controls select {
+    padding: 8px 12px;
+    min-height: 44px;
+    font-size: 16px;
+    border: 1px solid var(--input-border);
+    background: var(--surface-bg);
+    color: var(--text-color);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.controls select:focus {
+    outline: 2px solid var(--focus-outline);
+    outline-offset: 2px;
 }
 
 button {
     padding: 8px 18px;
-    margin: 0 8px;
+    margin: 0;
+    min-height: 44px;
     font-size: 16px;
     border: none;
-    background: #1976d2;
-    color: #fff;
+    background: var(--control-bg);
+    color: var(--control-text);
     border-radius: 4px;
     cursor: pointer;
     transition: background 0.2s;
 }
 
 button:hover {
-    background: #1565c0;
+    background: var(--control-hover-bg);
+}
+
+button:disabled {
+    background: var(--disabled-control-bg);
+    color: var(--disabled-control-text);
+    cursor: not-allowed;
 }
 
 #message {
-    margin-left: 20px;
     font-size: 16px;
-    color: #d32f2f;
+    color: var(--muted-color);
+}
+
+#theme-message {
+    color: var(--muted-color);
+}
+
+.game-status {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 16px auto;
+    font-size: 16px;
+}
+
+#timer {
+    font-variant-numeric: tabular-nums;
+}
+
+.leaderboard {
+    max-width: 760px;
+    margin: 32px auto;
+    padding: 0 12px;
+    text-align: left;
+}
+
+.leaderboard h2 {
+    text-align: center;
+}
+
+.score-entry {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.score-entry[hidden] {
+    display: none;
+}
+
+#player-name {
+    min-width: 160px;
+    min-height: 44px;
+    padding: 8px;
+    font: inherit;
+    border: 1px solid var(--input-border);
+    background: var(--surface-bg);
+    color: var(--text-color);
+    border-radius: 4px;
+}
+
+#player-name:focus {
+    outline: 2px solid var(--focus-outline);
+    outline-offset: 2px;
+}
+
+#score-message {
+    flex-basis: 100%;
+    min-height: 1.2em;
+}
+
+.leaderboard-table-wrapper {
+    overflow-x: auto;
+}
+
+.leaderboard table {
+    width: 100%;
+    min-width: 480px;
+    border-collapse: collapse;
+    background: var(--surface-bg);
+}
+
+.leaderboard th,
+.leaderboard td {
+    padding: 10px 12px;
+    border: 1px solid var(--cell-border);
+}
+
+.leaderboard th {
+    background: var(--table-header-bg);
+    text-align: left;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid var(--focus-outline);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 0 8px;
+    }
+
+    .controls {
+        gap: 8px;
+        padding: 0 4px;
+    }
+
+    .game-status {
+        gap: 12px;
+    }
+
+    .leaderboard th,
+    .leaderboard td {
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
